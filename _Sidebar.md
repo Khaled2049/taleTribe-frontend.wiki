@@ -15,3 +15,4 @@
 - [How AI Is Used — API Reference](AI-API-Reference)
 - [Token Economics & the Reservation Overhaul](Token-Economics-and-Reservations)
 - [MCP Server — Connect Claude to Your Stories](MCP-Server)
+- [Competitions: Lifecycle, Voting & Settlement](Competitions-Lifecycle-and-Settlement)

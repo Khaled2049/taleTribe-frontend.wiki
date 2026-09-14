@@ -19,6 +19,7 @@ Architecture and implementation, in intended reading order.
 11. [How AI Is Used — API Reference](AI-API-Reference)
 12. [Token Economics & the Reservation Overhaul](Token-Economics-and-Reservations)
 13. [MCP Server — Connect Claude to Your Stories](MCP-Server)
+14. [Competitions: Lifecycle, Voting & Settlement](Competitions-Lifecycle-and-Settlement)
 
 ---
 
