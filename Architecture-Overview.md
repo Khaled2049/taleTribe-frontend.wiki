@@ -61,32 +61,43 @@ flowchart TB
 
 ## Following one request end to end
 
-Take the most common action in the app: a reader sends a chat message about a story. Here's every hop:
+Take the most common action in the app: a writer asks the story assistant a
+question. Here's every hop. Note it streams — the browser renders tokens as they
+arrive rather than waiting for a finished reply.
 
 ```mermaid
 sequenceDiagram
-    actor Reader
-    participant Browser
-    participant Functions as Firebase Function<br/>(sendChatMessage)
-    participant Agent as taleTribe-agents
+    actor Writer
+    participant Browser as Browser<br/>(AssistantPanel)
+    participant Functions as Firebase Function<br/>(assistantRun)
+    participant Agent as taleTribe-agents<br/>(/assistant/run)
+    participant StoryData as story-data
     participant Gateway as creditProxy gateway
-    participant LLM as Gemini
+    participant LLM as Gemini / Ollama
 
-    Reader->>Browser: types a message, hits send
-    Browser->>Functions: POST sendChatMessage {storyId, message}
-    Functions->>Functions: verify Firebase ID token<br/>check story ownership<br/>check daily AI quota
-    Functions->>Agent: POST /agent/execute<br/>{action: "chatWithContext", ...}
-    Agent->>Agent: build context (see doc 5)
-    Agent->>Gateway: POST /v1/generate {prompt, user_id}
-    Gateway->>Gateway: reserve credits, call LLM, commit credits
-    Gateway->>LLM: generate
-    LLM-->>Gateway: response text
-    Gateway-->>Agent: {response, usage}
-    Agent-->>Functions: {response}
-    Functions->>Functions: save both messages to Firestore
-    Functions-->>Browser: {response}
-    Browser-->>Reader: renders reply (via Firestore realtime listener)
+    Writer->>Browser: types a question, hits send
+    Browser->>Functions: POST assistantRun {v, storyId, message, editorContext}
+    Functions->>Functions: verify Firebase ID token<br/>check story ownership<br/>checkAiAccess (quota or BYOK key)<br/>pin userId + provider_config
+    Functions->>Agent: POST /assistant/run (SSE relay)
+    Agent->>Gateway: POST /v1/chat {messages, tools}
+    Gateway->>LLM: chat with tool definitions
+    LLM-->>Gateway: tool_call list_story_entities
+    Gateway-->>Agent: tool call event
+    Agent->>StoryData: read the owner's characters
+    StoryData-->>Agent: rows
+    Agent->>Gateway: POST /v1/chat {..., tool result}
+    Gateway->>LLM: chat
+    LLM-->>Gateway: answer tokens
+    Gateway-->>Agent: text deltas + usage
+    Agent-->>Functions: SSE: run.started, tool.call, tool.result,<br/>text.delta…, usage, run.completed
+    Functions-->>Browser: same stream, unbuffered
+    Browser-->>Writer: renders tool cards and the answer as it streams
 ```
+
+The loop between the agent and the gateway repeats until the model stops asking
+for tools or a run ceiling is hit (4 model calls, 10 tool calls, 120s). Nothing
+is written to Firestore: the transcript lives in the panel for the life of the
+story workspace, and the story itself is read from and written to story-data.
 
 Every box in that diagram is covered in more depth elsewhere in this folder:
 

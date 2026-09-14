@@ -4,13 +4,16 @@ Firebase Functions never build an AI prompt themselves — they ask `taleTribe-a
 
 ## One endpoint, many actions
 
-Every single AI-related feature in TheTaleTribe — chat, chapter generation, brainstorming, text enhancement — goes through the same HTTP call:
+The one-shot AI features in TheTaleTribe — brainstorming, next lines, text
+enhancement, story choices, chapter summaries — go through the same HTTP call.
+(The story assistant is the exception: it streams, so it has its own endpoint,
+`POST /assistant/run` — see [the AI API reference](AI-API-Reference).)
 
 ```
 POST /agent/execute
 {
-  "action": "chatWithContext",
-  "parameters": { "storyId": "abc123", "message": "who is Elena?" },
+  "action": "enhanceText",
+  "parameters": { "storyId": "abc123", "selectedText": "the room was cold" },
   "user_id": "firebase-uid",
   "provider_config": null
 }
@@ -21,7 +24,7 @@ POST /agent/execute
 Response shape is always the same envelope, success or failure:
 
 ```json
-{ "success": true, "data": { "response": "Elena is..." }, "error": null }
+{ "success": true, "data": { "response": "The room held its cold like a grudge." }, "error": null }
 { "success": false, "data": null, "error": { "code": "STORY_NOT_FOUND", "message": "..." } }
 ```
 
@@ -29,7 +32,6 @@ Response shape is always the same envelope, success or failure:
 
 | Action | What it does | Calls the LLM? |
 |---|---|---|
-| `chatWithContext` | RAG-based chat about the story | ✅ |
 | `generateChapter` | Write a full chapter | ✅ |
 | `brainstormIdeas` / `brainstormCharacter` / `brainstormPlot` | Ideation | ✅ |
 | `generateNextLines` | 3 continuation suggestions at the cursor | ✅ |
