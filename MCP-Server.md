@@ -4,7 +4,7 @@ TheTaleTribe ships a remote **MCP (Model Context Protocol) server** so users can
 
 Reading is the default and needs only the `stories:read` scope. **Writing** — creating stories and chapters, and editing the text of existing chapters — is opt-in twice over: the deployment must set `ENABLE_MCP_WRITES=true` (default **false**), _and_ the connection must have been granted the separate `stories:write` scope at consent time. A connector granted read-only can never write, and no existing token gains write access — all four write tools check the scope per call.
 
-Editing existing prose is the newest and sharpest of these. Two guardrails bound it. Every edit must carry a `revision` token from a recent read, so a call that was composed against text someone has since changed is **refused rather than applied** — the assistant is told to re-read and decide, and the concurrent editor never gets silently overwritten. And edits address individual **blocks** (paragraphs, headings, list items) by index, so blocks the call does not name keep their exact markup. What no guardrail covers: an edit that succeeds is durable immediately, and NovelSync has no undo. Grant write access to connectors you would let type in your editor.
+Editing existing prose is the newest and sharpest of these. Two guardrails bound it. Every edit must carry a `revision` token from a recent read, so a call that was composed against text someone has since changed is **refused rather than applied** — the assistant is told to re-read and decide, and the concurrent editor never gets silently overwritten. And edits address individual **blocks** (paragraphs, headings, list items) by index, so blocks the call does not name keep their exact markup. What no guardrail covers: an edit that succeeds is durable immediately, and TheTaleTribe has no undo. Grant write access to connectors you would let type in your editor.
 
 Deleting whole stories or chapters is still not possible over MCP. An edit _can_ remove individual blocks from a chapter (that is what an empty replacement means), so a chapter can be emptied — but the chapter itself, and the story, survive.
 
@@ -39,15 +39,15 @@ https://novelsync-agents-ukvrbnaddq-uc.a.run.app/mcp
 
 ### claude.ai / Claude Desktop
 
-Settings → Connectors → **Add custom connector** → paste the URL above. Claude discovers the OAuth endpoints automatically and opens the TheTaleTribe consent page in your browser — sign in (if you aren't already), review what's being granted, and click **Allow access**.
+Settings → Connectors → **Add custom connector** → paste the URL above. Claude discovers the OAuth endpoints automatically and opens TheTaleTribe's consent page in your browser — sign in (if you aren't already), review what's being granted, and click **Allow access**.
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http novelsync https://novelsync-agents-ukvrbnaddq-uc.a.run.app/mcp
+claude mcp add --transport http thetaletribe https://novelsync-agents-ukvrbnaddq-uc.a.run.app/mcp
 ```
 
-Then inside a session run `/mcp` and pick **novelsync → Authenticate**. A browser window opens for the same consent flow.
+Then inside a session run `/mcp` and pick **thetaletribe → Authenticate**. A browser window opens for the same consent flow.
 
 ### MCP Inspector (for testing)
 

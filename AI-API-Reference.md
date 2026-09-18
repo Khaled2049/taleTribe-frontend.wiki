@@ -68,6 +68,20 @@ The run is bounded server-side: 4 model calls, 10 tool calls, 2048 output
 tokens, 120s. Hitting a ceiling ends the run with an honest partial state
 rather than silently truncating.
 
+### `/help` — answered without a request
+
+Typing `/help` (or `/?`) in the assistant panel produces a capability list in
+the browser. It never reaches this endpoint, so it costs no quota, no credits
+and no tokens, and it cannot describe a tool the run loop does not have.
+
+The copy is generated, not hand-written: `taleTribe-agents/assistant/help.py`
+is exported into `schema/v1.json` under `capabilities`, alongside the tool
+argument schemas, and compiled into `CAPABILITIES` in
+`packages/assistant-contracts`. A tool added without a matching capability
+entry fails the agents test suite. Each entry's `gate` mirrors
+`assistant.tools.available_tools`, so a capability behind a server flag is
+listed only when that flag is on.
+
 **Refusals** map to codes the browser renders as safe copy, never the upstream
 body: 401 unauthenticated, 402 quota or credits exhausted, 403 story access
 denied, 409 unsupported protocol version, 429 rate limited.
