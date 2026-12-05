@@ -273,7 +273,7 @@ Other endpoints live in the same Functions bundle but aren't part of the agent a
 | `POST /joinCompetition` | Pure Firestore transaction — no AI involved |
 | `POST /authenticate` | Firebase Auth REST proxy |
 | `GET /getJobStatus/{jobId}`, `POST /getStoryJobs` | Job polling — the fallback when a Firestore listener isn't convenient ([doc 4](Async-Job-Pattern)) |
-| `POST /getCreditBalance`, `POST /purchaseCredits` | Credit balance and top-up; proxy through the agent service to creditProxy ([doc 12](Token-Economics-and-Reservations)) |
+| `POST /getCreditBalance` | Credit balance; proxies through the agent service to creditProxy. There is no top-up ([doc 12](Token-Economics-and-Reservations)) |
 | `POST /saveAiSettings`, `POST /deleteAiSettings`, `POST /validateAiKey` | BYOK key management — encrypt, remove, and test-call a user's own provider key ([doc 8](BYOK-Architecture)) |
 | `POST /reserveStorageUpload` | Signed-URL issuance for image uploads |
 | `POST /createUserByAdmin`, `POST /setUserAdmin` | Admin-only account management |

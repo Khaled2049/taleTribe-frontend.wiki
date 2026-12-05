@@ -40,7 +40,7 @@ func ToCredits(tokenCount, tokensPerCredit int64) int64 { ... }
 
 `INITIAL_CREDITS` stays `10,000`, but a credit now buys 100 tokens, so the free grant is worth **1,000,000 tokens** — about **100×** more usable AI. Ceiling division keeps the invariant that reserved-credits ≥ actual-credits whenever reserved-tokens ≥ actual-tokens, so the [commit refund path](Credit-Reservation-Flow#reconciling-the-estimate-against-reality) stays correct.
 
-Because the *displayed* numbers don't change (a 10,000-credit balance still reads "10,000"), **no frontend change was required** — the low-balance threshold and top-up tiers stay valid as-is.
+Because the *displayed* numbers don't change (a 10,000-credit balance still reads "10,000"), **no frontend change was required** — the low-balance threshold stays valid as-is.
 
 ### Fix 2 — Per-tool `max_output_tokens`
 
@@ -197,7 +197,6 @@ flowchart TD
 |---|---|---|---|
 | `TOKENS_PER_CREDIT` | gateway | `100` | Tokens per credit (ceil, min 1) |
 | `INITIAL_CREDITS` | usage | `10000` | Free credits on first touch (= 1,000,000 tokens) |
-| `MAX_PURCHASES_PER_DAY_PER_USER` | usage | `3` | Per-user daily top-up cap; atomic, returns 429 when exceeded |
 | `MAX_OUTPUT_TOKENS` | gateway | `8192` | Hard ceiling; per-tool caps sit at or below it |
 
 > **Deterministic tests:** the BDD smoke suite asserts exact balances from a zero base, so bring the stack up with `make docker-up-smoke` (`INITIAL_CREDITS=0`).
