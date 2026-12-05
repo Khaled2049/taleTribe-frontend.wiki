@@ -8,13 +8,13 @@ Editing existing prose is the newest and sharpest of these. Two guardrails bound
 
 Deleting whole stories or chapters is still not possible over MCP. An edit _can_ remove individual blocks from a chapter (that is what an empty replacement means), so a chapter can be emptied — but the chapter itself, and the story, survive.
 
-**Access is currently invite-only.** While MCP is being trialled, only accounts the I have explicitly approved may connect at all — see [Rollout allowlist](#rollout-allowlist) below. Users request access from Profile → owner settings; the owner approves from the CLI.
+**Access is currently invite-only.** While MCP is being trialled, only accounts the I have explicitly approved may connect at all — see [Rollout allowlist](#rollout-allowlist) below. Users request access from Settings → AI (`/settings/ai`); the owner approves from the CLI.
 
 The server lives inside `taleTribe-agents` (mounted at `/mcp` on the Cloud Run service) with an embedded **OAuth 2.1 authorization server** that delegates login to the normal TheTaleTribe web sign-in.
 
 ## Rollout allowlist
 
-While MCP is being trialled, an account has to be approved before it can connect. Users request access from Profile → owner settings; the owner approves from the CLI:
+While MCP is being trialled, an account has to be approved before it can connect. Users request access from Settings → AI (`/settings/ai`); the owner approves from the CLI:
 
 ```bash
 # From taleTribe-frontend/functions/  (add --prod for production)
